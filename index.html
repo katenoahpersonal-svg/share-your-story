@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Vanishing Hour — a midnight theatre</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IM+Fell+English:ital@0;1&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Playfair+Display+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0608;
+  --curtain-dark:#3c0a14;
+  --curtain-mid:#6d1d2c;
+  --curtain-lit:#8d2c3c;
+  --gold:#c9a45c;
+  --gold-bright:#ecd39b;
+  --gold-dim:#8a6f3d;
+  --amber:#ffd9a0;
+  --parchment:#efe4cd;
+  --parchment-dark:#e2d3b4;
+  --ink:#2c2118;
+  --ink-soft:#5a4a38;
+  --script:#f3e6cf;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{font-family:'Cormorant Garamond',Georgia,serif;color:var(--script);-webkit-font-smoothing:antialiased;}
+button{font-family:inherit;cursor:pointer;}
+::selection{background:rgba(201,164,92,.35);}
+
+/* ============ SCENES ============ */
+.scene{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity 1.6s ease;}
+.scene.active{opacity:1;pointer-events:auto;}
+
+/* ============ LOBBY ============ */
+#lobby{
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2.2rem;
+  background:
+    radial-gradient(120% 90% at 50% 110%, rgba(109,29,44,.28), transparent 60%),
+    radial-gradient(90% 70% at 50% -10%, rgba(201,164,92,.10), transparent 55%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 90px),
+    var(--bg);
+  text-align:center;padding:1.5rem;
+}
+.marquee-sign{
+  position:relative;
+  border:3px solid var(--gold-dim);
+  border-radius:10px;
+  padding:2.4rem 3.4rem 2rem;
+  background:linear-gradient(180deg, #171017, #0d080c);
+  box-shadow:0 0 60px rgba(201,164,92,.14), inset 0 0 40px rgba(0,0,0,.8);
+  max-width:min(680px, 92vw);
+}
+.bulbs{position:absolute;inset:9px;pointer-events:none;}
+.bulb{
+  position:absolute;width:7px;height:7px;border-radius:50%;
+  background:var(--amber);
+  box-shadow:0 0 8px 2px rgba(255,217,160,.75);
+  animation:bulbflicker 3.4s infinite;
+}
+@keyframes bulbflicker{
+  0%,100%{opacity:1;} 50%{opacity:.55;}
+  73%{opacity:.9;} 74%{opacity:.2;} 76%{opacity:.9;}
+}
+.marquee-sign .eyebrow{
+  font-family:'Cormorant Garamond',serif;font-size:.8rem;letter-spacing:.55em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:.9rem;
+}
+.marquee-sign h1{
+  font-family:'Playfair Display SC',serif;font-weight:700;
+  font-size:clamp(2rem, 6.5vw, 3.6rem);line-height:1.05;
+  color:var(--gold-bright);
+  text-shadow:0 0 24px rgba(236,211,155,.35), 0 2px 0 rgba(0,0,0,.6);
+}
+.marquee-sign .tagline{
+  font-family:'IM Fell English',serif;font-style:italic;
+  font-size:clamp(.95rem, 2.6vw, 1.15rem);
+  color:#c9b795;margin-top:1rem;line-height:1.5;
+}
+.ticket{
+  position:relative;
+  font-family:'Cormorant Garamond',serif;
+  background:linear-gradient(175deg, #f0e5cc, #ddcda8);
+  color:var(--ink);
+  padding:.85rem 2.6rem;
+  transform:rotate(-2.5deg);
+  box-shadow:0 8px 30px rgba(0,0,0,.6);
+  letter-spacing:.28em;text-transform:uppercase;font-size:.78rem;font-weight:600;
+  border-left:2px dashed rgba(44,33,24,.4);
+  border-right:2px dashed rgba(44,33,24,.4);
+  user-select:none;
+}
+.ticket small{display:block;letter-spacing:.18em;font-weight:400;margin-top:.25rem;font-size:.66rem;color:var(--ink-soft);}
+#enterBtn{
+  background:none;border:1px solid var(--gold);color:var(--gold-bright);
+  font-family:'Playfair Display SC',serif;font-size:1.05rem;letter-spacing:.3em;
+  padding:1rem 3.2rem;border-radius:2px;
+  transition:all .5s ease;
+}
+#enterBtn:hover{background:rgba(201,164,92,.12);box-shadow:0 0 34px rgba(201,164,92,.3);letter-spacing:.38em;}
+.lobby-note{
+  max-width:460px;font-family:'IM Fell English',serif;font-style:italic;
+  font-size:.92rem;color:#8d7f68;line-height:1.6;
+}
+
+/* ============ AUDITORIUM ============ */
+#auditorium{perspective:1300px;background:var(--bg);}
+.stage{position:absolute;inset:0;overflow:hidden;}
+
+/* painted backdrop scrim */
+.backdrop{
+  position:absolute;inset:0;z-index:1;
+  background:
+    radial-gradient(60% 50% at 72% 24%, rgba(190,205,235,.10), transparent 60%),
+    linear-gradient(180deg, #0a0912 0%, #100a14 55%, #170d13 78%, #1b0f12 100%);
+}
+.stars{position:absolute;inset:0;z-index:1;}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#cfd8ee;opacity:.35;animation:starfade 5s infinite;}
+@keyframes starfade{0%,100%{opacity:.35;}50%{opacity:.08;}}
+.moon{
+  position:absolute;top:11%;left:69%;width:90px;height:90px;border-radius:50%;z-index:1;
+  background:radial-gradient(circle at 38% 34%, #e8ecf4, #b9c2d6 60%, #8b93a8);
+  opacity:.16;filter:blur(1px);
+  box-shadow:0 0 60px 20px rgba(200,210,235,.12);
+}
+/* stage floor */
+.floor{
+  position:absolute;left:-14%;right:-14%;bottom:0;height:42%;z-index:2;
+  transform:perspective(700px) rotateX(56deg);transform-origin:50% 100%;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.15) 40%, rgba(0,0,0,.5)),
+    repeating-linear-gradient(90deg, #1d1310 0 64px, #241813 64px 66px, #201510 66px 130px, #17100c 130px 132px);
+}
+.fog{
+  position:absolute;bottom:8%;left:-20%;width:70%;height:34%;z-index:3;border-radius:50%;
+  background:radial-gradient(ellipse at center, rgba(180,170,200,.10), transparent 65%);
+  filter:blur(24px);animation:fogdrift 26s ease-in-out infinite alternate;
+}
+.fog.f2{left:auto;right:-25%;bottom:4%;width:80%;animation-duration:34s;animation-delay:-12s;}
+@keyframes fogdrift{from{transform:translateX(0);}to{transform:translateX(14%);}}
+
+/* spotlight */
+.beam{
+  position:absolute;top:0;left:50%;width:52%;height:80%;z-index:4;
+  transform:translateX(-50%);
+  clip-path:polygon(45.5% 0, 54.5% 0, 94% 100%, 6% 100%);
+  background:linear-gradient(180deg, rgba(255,222,166,.34), rgba(255,222,166,.10) 62%, rgba(255,222,166,.02));
+  filter:blur(7px);
+  mix-blend-mode:screen;
+  opacity:0;transition:opacity 2.4s ease;
+}
+.pool{
+  position:absolute;bottom:6%;left:50%;width:58%;height:26%;z-index:4;
+  transform:translateX(-50%);
+  background:radial-gradient(50% 55% at 50% 50%, rgba(255,222,166,.26), transparent 68%);
+  mix-blend-mode:screen;
+  opacity:0;transition:opacity 2.4s ease;
+}
+.stage.lit .beam,.stage.lit .pool{opacity:1;}
+.motes{position:absolute;top:4%;left:50%;width:40%;height:72%;transform:translateX(-50%);z-index:5;pointer-events:none;opacity:0;transition:opacity 2s ease 1s;}
+.stage.lit .motes{opacity:1;}
+.mote{
+  position:absolute;width:3px;height:3px;border-radius:50%;
+  background:rgba(255,232,190,.8);filter:blur(.5px);
+  animation:motefloat linear infinite;
+}
+@keyframes motefloat{
+  0%{transform:translate(0,0);opacity:0;}
+  12%{opacity:.85;}
+  88%{opacity:.5;}
+  100%{transform:translate(var(--dx), var(--dy));opacity:0;}
+}
+
+/* the performed script */
+#scriptArea{
+  position:absolute;z-index:6;left:50%;top:47%;transform:translate(-50%,-50%);
+  width:min(660px, 84vw);text-align:center;
+}
+.line{
+  font-family:'IM Fell English',serif;
+  font-size:clamp(1.15rem, 3vw, 1.55rem);
+  line-height:1.55;color:var(--script);
+  text-shadow:0 0 26px rgba(255,220,160,.28), 0 2px 8px rgba(0,0,0,.8);
+  opacity:0;transform:translateY(16px);filter:blur(5px);
+  transition:opacity 1.3s ease, transform 1.3s ease, filter 1.3s ease;
+  margin:.65em 0;
+}
+.line.shown{opacity:1;transform:translateY(0);filter:blur(0);}
+.line.past{opacity:.22;filter:blur(1px);transform:translateY(-6px) scale(.94);transition-duration:1.6s;}
+.advance-hint{
+  position:absolute;z-index:6;left:50%;bottom:9%;transform:translateX(-50%);
+  font-family:'Cormorant Garamond',serif;font-size:.8rem;letter-spacing:.35em;
+  text-transform:uppercase;color:rgba(236,211,155,.4);
+  opacity:0;transition:opacity 1s ease;pointer-events:none;
+}
+.advance-hint.shown{opacity:1;animation:hintpulse 3s ease-in-out infinite;}
+@keyframes hintpulse{0%,100%{opacity:.9;}50%{opacity:.35;}}
+
+/* idle hint on curtain */
+#idleHint{
+  position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);
+  text-align:center;transition:opacity 1.2s ease;
+  font-family:'IM Fell English',serif;font-style:italic;
+  color:rgba(236,211,155,.75);font-size:clamp(1rem,2.6vw,1.3rem);
+  text-shadow:0 2px 12px rgba(0,0,0,.9);
+  pointer-events:none;line-height:1.7;
+}
+#idleHint .small{font-family:'Cormorant Garamond',serif;font-style:normal;font-size:.78rem;letter-spacing:.4em;text-transform:uppercase;color:rgba(236,211,155,.45);display:block;margin-top:1rem;}
+.stage.lit #idleHint,body.overlay-open #idleHint{opacity:0;}
+
+/* curtains */
+.curtain{
+  position:absolute;top:0;bottom:0;width:56%;z-index:8;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,0) 22%, rgba(0,0,0,.05) 70%, rgba(0,0,0,.6)),
+    repeating-linear-gradient(90deg,
+      var(--curtain-dark) 0 16px,
+      var(--curtain-mid) 16px 38px,
+      var(--curtain-lit) 38px 52px,
+      var(--curtain-mid) 52px 66px,
+      var(--curtain-dark) 66px 84px);
+  box-shadow:inset 0 -40px 60px rgba(0,0,0,.55);
+  transition:transform 3s cubic-bezier(.77,0,.18,1);
+}
+.curtain.left{left:0;transform-origin:left center;}
+.curtain.right{right:0;transform-origin:right center;}
+.stage.open .curtain.left{transform:translateX(-84%) scaleX(.5);}
+.stage.open .curtain.right{transform:translateX(84%) scaleX(.5);}
+.pelmet{
+  position:absolute;top:0;left:0;right:0;height:13%;z-index:9;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,0) 45%, rgba(0,0,0,.4)),
+    repeating-linear-gradient(90deg,
+      var(--curtain-dark) 0 20px,
+      var(--curtain-mid) 20px 46px,
+      var(--curtain-lit) 46px 62px,
+      var(--curtain-mid) 62px 80px,
+      var(--curtain-dark) 80px 100px);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 26px) no-repeat,
+        radial-gradient(26px at 50% 0, #000 97%, transparent) bottom/72px 26px repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 26px) no-repeat,
+        radial-gradient(26px at 50% 0, #000 97%, transparent) bottom/72px 26px repeat-x;
+}
+/* proscenium */
+.arch{
+  position:absolute;top:0;left:0;right:0;height:7.5%;z-index:10;
+  background:linear-gradient(180deg, #1a1208, #241a0c 45%, #100a05);
+  border-bottom:2px solid var(--gold-dim);
+  display:flex;align-items:center;justify-content:flex-start;
+  padding-left:4.6%;
+  box-shadow:0 6px 30px rgba(0,0,0,.7);
+}
+.arch span{
+  font-family:'Playfair Display SC',serif;letter-spacing:.42em;font-size:.85rem;
+  color:var(--gold);text-shadow:0 0 14px rgba(201,164,92,.4);
+  white-space:nowrap;
+}
+.column{
+  position:absolute;top:0;bottom:0;width:3.2%;z-index:10;
+  background:
+    linear-gradient(90deg, #0c0804, #2a1e0e 30%, #453214 50%, #2a1e0e 70%, #0c0804),
+    #1a1208;
+  box-shadow:inset 0 0 20px rgba(0,0,0,.6);
+}
+.column.left{left:0;}
+.column.right{right:0;}
+
+/* footlights */
+.footlights{
+  position:absolute;bottom:0;left:0;right:0;height:9%;z-index:11;pointer-events:none;
+  display:flex;justify-content:space-evenly;align-items:flex-end;
+}
+.footlights i{
+  width:9vw;max-width:110px;height:80%;
+  background:radial-gradient(50% 90% at 50% 100%, rgba(255,224,170,.5), rgba(255,224,170,.08) 55%, transparent 75%);
+  filter:blur(3px);mix-blend-mode:screen;
+  animation:footflicker 4.5s ease-in-out infinite;
+}
+.footlights i:nth-child(2n){animation-delay:-1.7s;}
+.footlights i:nth-child(3n){animation-delay:-3.1s;}
+@keyframes footflicker{0%,100%{opacity:.9;}50%{opacity:.6;}77%{opacity:.82;}78%{opacity:.5;}80%{opacity:.82;}}
+
+/* audience seats silhouette */
+.seats{
+  position:absolute;bottom:-2%;left:-4%;right:-4%;height:15%;z-index:12;pointer-events:none;
+  background:
+    radial-gradient(58px 62px at 50% 0, #0d080a 97%, transparent) bottom/124px 58px repeat-x,
+    linear-gradient(#050304 0 0) bottom/100% 26px no-repeat;
+  filter:drop-shadow(0 -3px 8px rgba(0,0,0,.8));
+}
+.seats.row2{
+  bottom:-6%;height:17%;
+  background:
+    radial-gradient(70px 74px at 50% 0, #050304 97%, transparent) bottom/150px 70px repeat-x,
+    linear-gradient(#020102 0 0) bottom/100% 30px no-repeat;
+}
+
+/* act marquee (title during performance) */
+#actMarquee{
+  position:absolute;top:9.5%;left:50%;transform:translateX(-50%);z-index:13;
+  text-align:center;opacity:0;transition:opacity 1.8s ease;pointer-events:none;
+  width:min(700px,90vw);
+}
+#actMarquee.shown{opacity:1;}
+#actMarquee .act-no{
+  font-family:'Cormorant Garamond',serif;font-size:.75rem;letter-spacing:.55em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:.4rem;
+}
+#actMarquee .act-title{
+  font-family:'Playfair Display SC',serif;font-size:clamp(1.15rem,3.4vw,1.7rem);
+  color:var(--gold-bright);text-shadow:0 0 20px rgba(236,211,155,.3);
+  line-height:1.2;
+}
+#actMarquee .act-where{
+  font-family:'IM Fell English',serif;font-style:italic;font-size:.92rem;
+  color:rgba(201,183,149,.8);margin-top:.35rem;
+}
+
+/* topbar */
+#topbar{
+  position:absolute;top:0;left:0;right:0;z-index:20;height:7.5%;
+  display:flex;align-items:center;justify-content:flex-end;gap:.6rem;
+  padding:0 4.6%;pointer-events:none;
+}
+#topbar button{
+  pointer-events:auto;white-space:nowrap;
+  background:rgba(10,6,8,.55);border:1px solid rgba(201,164,92,.45);color:var(--gold-bright);
+  font-family:'Cormorant Garamond',serif;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;
+  padding:.42rem .95rem;border-radius:2px;backdrop-filter:blur(4px);
+  transition:all .35s ease;
+}
+#topbar button:hover{background:rgba(201,164,92,.16);box-shadow:0 0 16px rgba(201,164,92,.25);}
+
+/* performance controls */
+#perfControls{
+  position:absolute;z-index:14;right:4.6%;bottom:11%;display:none;gap:.5rem;
+}
+body.performing #perfControls{display:flex;}
+#perfControls button{
+  background:rgba(10,6,8,.6);border:1px solid rgba(201,164,92,.4);color:rgba(236,211,155,.85);
+  font-family:'Cormorant Garamond',serif;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+  padding:.4rem .85rem;border-radius:2px;transition:all .3s ease;
+}
+#perfControls button:hover{background:rgba(201,164,92,.15);}
+
+/* curtain call */
+#curtainCall{
+  position:absolute;z-index:15;left:50%;top:50%;transform:translate(-50%,-46%);
+  width:min(460px,88vw);text-align:center;
+  background:linear-gradient(180deg, rgba(16,10,12,.92), rgba(10,6,8,.95));
+  border:1px solid var(--gold-dim);border-radius:4px;
+  padding:2.4rem 2rem 2rem;box-shadow:0 20px 70px rgba(0,0,0,.8), 0 0 50px rgba(201,164,92,.08);
+  opacity:0;pointer-events:none;transition:opacity 1.4s ease, transform 1.4s ease;
+}
+#curtainCall.shown{opacity:1;pointer-events:auto;transform:translate(-50%,-50%);}
+#curtainCall .cc-fin{font-family:'Cormorant Garamond',serif;letter-spacing:.55em;font-size:.72rem;text-transform:uppercase;color:var(--gold);}
+#curtainCall h3{font-family:'Playfair Display SC',serif;color:var(--gold-bright);font-size:1.45rem;margin:.7rem 0 .3rem;line-height:1.25;}
+#curtainCall .cc-teller{font-family:'IM Fell English',serif;font-style:italic;color:#b3a184;font-size:.95rem;margin-bottom:1.4rem;}
+#candleBtn{
+  background:none;border:1px solid rgba(201,164,92,.5);color:var(--gold-bright);
+  font-family:'Cormorant Garamond',serif;font-size:.95rem;letter-spacing:.12em;
+  padding:.7rem 1.6rem;border-radius:2px;transition:all .4s ease;
+}
+#candleBtn:hover{background:rgba(255,200,120,.1);box-shadow:0 0 24px rgba(255,200,120,.25);}
+#candleBtn .flame{display:inline-block;margin-right:.5rem;}
+#candleBtn.lit .flame{animation:flamelick 1.2s ease-in-out infinite;}
+@keyframes flamelick{0%,100%{transform:scale(1) rotate(-2deg);}50%{transform:scale(1.25) rotate(3deg);}}
+#curtainCall .cc-row{display:flex;gap:.7rem;justify-content:center;margin-top:1.5rem;}
+#curtainCall .cc-row button{
+  background:none;border:none;color:rgba(201,183,149,.7);text-decoration:underline;
+  font-family:'Cormorant Garamond',serif;font-size:.9rem;letter-spacing:.08em;
+}
+#curtainCall .cc-row button:hover{color:var(--gold-bright);}
+
+/* ============ OVERLAYS ============ */
+.overlay{
+  position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
+  background:rgba(4,2,3,.72);backdrop-filter:blur(5px);
+  opacity:0;pointer-events:none;transition:opacity .7s ease;padding:1.2rem;
+}
+.overlay.shown{opacity:1;pointer-events:auto;}
+.panel{
+  max-height:88vh;overflow-y:auto;border-radius:3px;
+  transform:translateY(24px);transition:transform .7s ease;
+  scrollbar-width:thin;scrollbar-color:var(--gold-dim) transparent;
+}
+.overlay.shown .panel{transform:translateY(0);}
+
+/* playbill */
+#playbillPanel{
+  width:min(560px,94vw);
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(255,252,240,.45), transparent 60%),
+    linear-gradient(160deg, var(--parchment), var(--parchment-dark));
+  color:var(--ink);
+  border:1px solid #b9a678;
+  box-shadow:0 30px 90px rgba(0,0,0,.85), inset 0 0 0 6px var(--parchment), inset 0 0 0 8px #a08a58;
+  padding:2.6rem 2.4rem 2.2rem;
+}
+.pb-head{text-align:center;border-bottom:2px solid var(--ink);padding-bottom:1.3rem;margin-bottom:1.5rem;position:relative;}
+.pb-head::after{content:"";position:absolute;bottom:-7px;left:0;right:0;border-bottom:1px solid var(--ink);}
+.pb-head .pb-eyebrow{font-size:.72rem;letter-spacing:.5em;text-transform:uppercase;color:var(--ink-soft);}
+.pb-head h2{font-family:'Playfair Display SC',serif;font-size:2rem;margin:.45rem 0 .3rem;letter-spacing:.06em;}
+.pb-head .pb-sub{font-family:'IM Fell English',serif;font-style:italic;font-size:.95rem;color:var(--ink-soft);}
+.pb-section{font-size:.72rem;letter-spacing:.45em;text-transform:uppercase;color:var(--ink-soft);text-align:center;margin:1.6rem 0 .8rem;display:flex;align-items:center;gap:.9rem;}
+.pb-section::before,.pb-section::after{content:"";flex:1;border-top:1px solid rgba(90,74,56,.45);}
+.pb-item{
+  width:100%;text-align:left;background:none;border:none;color:inherit;
+  display:flex;gap:1.1rem;align-items:baseline;padding:.85rem .7rem;border-radius:2px;
+  transition:background .3s ease;
+}
+.pb-item:hover{background:rgba(160,138,88,.16);}
+.pb-item .pb-act{font-family:'Playfair Display SC',serif;font-size:1.05rem;min-width:2.4rem;color:#7a5c22;}
+.pb-item .pb-body{flex:1;}
+.pb-item .pb-title{display:block;font-family:'Playfair Display',serif;font-weight:700;font-size:1.12rem;line-height:1.25;}
+.pb-item .pb-teaser{display:block;font-family:'IM Fell English',serif;font-style:italic;font-size:.9rem;color:var(--ink-soft);margin-top:.2rem;line-height:1.45;}
+.pb-item .pb-candles{font-size:.86rem;color:#7a5c22;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.pb-empty{font-family:'IM Fell English',serif;font-style:italic;text-align:center;color:var(--ink-soft);font-size:.95rem;padding:.6rem 1rem 1rem;line-height:1.6;}
+.pb-foot{text-align:center;margin-top:1.8rem;border-top:1px solid rgba(90,74,56,.45);padding-top:1.4rem;}
+.pb-foot button{
+  background:var(--ink);color:var(--parchment);border:none;
+  font-family:'Playfair Display SC',serif;letter-spacing:.28em;font-size:.85rem;
+  padding:.85rem 2rem;border-radius:2px;transition:all .35s ease;
+}
+.pb-foot button:hover{background:#46351f;box-shadow:0 6px 20px rgba(0,0,0,.3);}
+.pb-foot .pb-close{background:none;color:var(--ink-soft);text-decoration:underline;letter-spacing:.1em;font-family:'Cormorant Garamond',serif;text-transform:none;font-size:.9rem;padding:.85rem 1rem;}
+.pb-foot .pb-close:hover{background:none;box-shadow:none;color:var(--ink);}
+
+/* stage door (submission) */
+#doorPanel{
+  width:min(520px,94vw);
+  background:linear-gradient(170deg, #14100e, #0d0a09);
+  border:1px solid var(--gold-dim);
+  box-shadow:0 30px 90px rgba(0,0,0,.9), inset 0 0 60px rgba(0,0,0,.6);
+  padding:2.5rem 2.4rem 2.2rem;color:var(--script);
+}
+#doorPanel .sd-eyebrow{font-size:.72rem;letter-spacing:.5em;text-transform:uppercase;color:var(--gold);text-align:center;}
+#doorPanel h2{font-family:'Playfair Display SC',serif;color:var(--gold-bright);text-align:center;font-size:1.7rem;margin:.5rem 0 .6rem;}
+#doorPanel .sd-sub{font-family:'IM Fell English',serif;font-style:italic;text-align:center;color:#b3a184;font-size:.95rem;line-height:1.55;margin-bottom:1.6rem;}
+.field{margin-bottom:1.15rem;}
+.field label{display:block;font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);margin-bottom:.4rem;}
+.field input,.field textarea{
+  width:100%;background:rgba(255,248,230,.05);border:1px solid rgba(201,164,92,.3);
+  color:var(--script);font-family:'IM Fell English',serif;font-size:1.02rem;
+  padding:.7rem .85rem;border-radius:2px;outline:none;transition:border .3s ease, background .3s ease;
+  resize:vertical;
+}
+.field input:focus,.field textarea:focus{border-color:var(--gold);background:rgba(255,248,230,.08);}
+.field textarea{min-height:150px;line-height:1.55;}
+.field .hint{font-size:.78rem;color:#7d6f58;margin-top:.35rem;font-style:italic;font-family:'IM Fell English',serif;}
+.care-note{
+  border:1px solid rgba(201,164,92,.25);border-left:3px solid var(--gold-dim);
+  padding:.8rem 1rem;font-family:'IM Fell English',serif;font-style:italic;
+  font-size:.86rem;color:#a89678;line-height:1.55;margin:1.3rem 0;
+  background:rgba(201,164,92,.05);
+}
+#doorPanel .sd-actions{display:flex;gap:.8rem;justify-content:center;margin-top:1.5rem;}
+#submitStory{
+  background:var(--gold);color:#1a1208;border:none;
+  font-family:'Playfair Display SC',serif;letter-spacing:.26em;font-size:.88rem;
+  padding:.9rem 2.2rem;border-radius:2px;transition:all .35s ease;
+}
+#submitStory:hover{background:var(--gold-bright);box-shadow:0 0 26px rgba(236,211,155,.3);}
+.sd-close{background:none;border:none;color:#8d7f68;text-decoration:underline;font-size:.9rem;font-family:'Cormorant Garamond',serif;}
+.sd-close:hover{color:var(--gold-bright);}
+.sd-error{color:#d98f8f;font-size:.85rem;text-align:center;margin-top:.8rem;font-style:italic;font-family:'IM Fell English',serif;min-height:1.2em;}
+/* confirmation state */
+#doorConfirm{text-align:center;display:none;}
+#doorConfirm .big{font-size:2.6rem;margin-bottom:.8rem;}
+#doorConfirm h2{margin-bottom:.8rem;}
+#doorConfirm p{font-family:'IM Fell English',serif;font-style:italic;color:#b3a184;line-height:1.6;margin-bottom:1.6rem;}
+
+@media (max-width:900px){
+  .arch span{display:none;}
+}
+@media (max-width:640px){
+  .beam{width:74%;}
+  .pool{width:82%;}
+  #topbar{gap:.4rem;padding:0 3%;}
+  #topbar button{font-size:.66rem;padding:.36rem .6rem;letter-spacing:.14em;}
+  .arch span{display:none;}
+  #playbillPanel,#doorPanel{padding:1.8rem 1.3rem 1.6rem;}
+  #perfControls{right:3%;bottom:13%;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ THE LOBBY ══════════ -->
+<section id="lobby" class="scene active">
+  <div class="marquee-sign">
+    <div class="bulbs" id="bulbs"></div>
+    <div class="eyebrow">Doors open at midnight</div>
+    <h1>The Vanishing Hour</h1>
+    <div class="tagline">a theatre for stories of the missing, the unexplained,<br>and the almost-remembered</div>
+  </div>
+  <div class="ticket">Admit One<small>Midnight Performance · Row 13 · Seat 0</small></div>
+  <button id="enterBtn">Enter the Theatre</button>
+  <p class="lobby-note">Some of the stories told on this stage are folklore. Some are memory.
+  Some may be true, and concern people still missing. All of them are told gently.</p>
+</section>
+
+<!-- ══════════ THE AUDITORIUM ══════════ -->
+<section id="auditorium" class="scene">
+  <div class="stage" id="stage">
+    <div class="backdrop"></div>
+    <div class="stars" id="stars"></div>
+    <div class="moon"></div>
+    <div class="floor"></div>
+    <div class="fog"></div>
+    <div class="fog f2"></div>
+    <div class="beam"></div>
+    <div class="pool"></div>
+    <div class="motes" id="motes"></div>
+    <div id="scriptArea"></div>
+    <div id="idleHint">the curtain is down<br><span class="small">open the playbill to choose a story</span></div>
+    <div class="curtain left"></div>
+    <div class="curtain right"></div>
+    <div class="pelmet"></div>
+    <div class="column left"></div>
+    <div class="column right"></div>
+    <div class="arch"><span>The Vanishing Hour</span></div>
+    <div class="footlights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="seats row2"></div>
+    <div class="seats"></div>
+  </div>
+
+  <div id="actMarquee">
+    <div class="act-no"></div>
+    <div class="act-title"></div>
+    <div class="act-where"></div>
+  </div>
+
+  <div class="advance-hint" id="advanceHint">tap · or press space</div>
+
+  <div id="topbar">
+    <button id="playbillBtn">☰ &nbsp;Playbill</button>
+    <button id="stageDoorBtn">✎ &nbsp;Take the Stage</button>
+    <button id="ambienceBtn" title="ambience">♪</button>
+  </div>
+
+  <div id="perfControls">
+    <button id="skipBtn">Skip to end</button>
+    <button id="leaveBtn">Lower curtain</button>
+  </div>
+
+  <div id="curtainCall">
+    <div class="cc-fin">— curtain —</div>
+    <h3 id="ccTitle"></h3>
+    <div class="cc-teller" id="ccTeller"></div>
+    <button id="candleBtn"><span class="flame">🕯</span><span id="candleLabel">Light a candle</span></button>
+    <div class="cc-row">
+      <button id="ccPlaybill">back to the playbill</button>
+      <button id="ccAgain">hear it again</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ THE PLAYBILL ══════════ -->
+<div class="overlay" id="playbillOverlay">
+  <div class="panel" id="playbillPanel">
+    <div class="pb-head">
+      <div class="pb-eyebrow">Programme</div>
+      <h2>The Vanishing Hour</h2>
+      <div class="pb-sub">tonight's performance · one story at a time</div>
+    </div>
+    <div id="pbActs"></div>
+    <div class="pb-section">From the Audience</div>
+    <div id="pbAudience"></div>
+    <div class="pb-foot">
+      <button id="pbTakeStage">Take the Stage</button>
+      <button class="pb-close" id="pbClose">return to your seat</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ THE STAGE DOOR ══════════ -->
+<div class="overlay" id="doorOverlay">
+  <div class="panel" id="doorPanel">
+    <div id="doorForm">
+      <div class="sd-eyebrow">The Stage Door</div>
+      <h2>Take the Stage</h2>
+      <p class="sd-sub">Every act in this theatre began as someone's true night.<br>Tell yours the way you'd tell it in the dark.</p>
+      <div class="field">
+        <label for="fTitle">Title of your story</label>
+        <input id="fTitle" maxlength="80" placeholder="The Night the Porch Light Stayed On">
+      </div>
+      <div class="field">
+        <label for="fStory">The story</label>
+        <textarea id="fStory" maxlength="4000" placeholder="Tell it plainly, in your own voice. Each sentence will be spoken from the stage, one at a time."></textarea>
+        <div class="hint">write in short sentences — the stage will speak each one as its own line</div>
+      </div>
+      <div class="field">
+        <label for="fWhere">Where &amp; when <span style="opacity:.5;letter-spacing:.1em;text-transform:none;">(optional)</span></label>
+        <input id="fWhere" maxlength="60" placeholder="a county road, October 1989">
+      </div>
+      <div class="field">
+        <label for="fTeller">Told by</label>
+        <input id="fTeller" maxlength="40" placeholder="Anonymous">
+      </div>
+      <div class="care-note">A word before you speak: some vanishings belong to real families.
+      Change names if you should, accuse no one, and tell only what you'd want told about your own.</div>
+      <div class="sd-error" id="sdError"></div>
+      <div class="sd-actions">
+        <button id="submitStory">Add to the Programme</button>
+        <button class="sd-close" id="doorClose">slip away</button>
+      </div>
+    </div>
+    <div id="doorConfirm">
+      <div class="big">🎭</div>
+      <h2>Your story has a stage</h2>
+      <p id="confirmText">It has been added to tonight's programme, under <em>From the Audience</em>.<br>The theatre will keep it.</p>
+      <div class="sd-actions">
+        <button id="performNow">Perform it now</button>
+        <button class="sd-close" id="confirmClose">back to the programme</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ═══════════════ THE ARCHIVE (seeded acts) ═══════════════ */
+const SEED = [
+  {
+    id:"act-ferry", act:"I", title:"The Lighthouse Keeper's Ferry", where:"Gull Point, October 1931",
+    teaser:"A flat calm, an empty rowboat, a lamp that lit itself.",
+    teller:"as kept by his great-granddaughter",
+    lines:[
+      "My great-grandfather kept the light at Gull Point for eleven years.",
+      "Every Sunday he rowed the same line to town — forty minutes across, forty minutes back.",
+      "On the third of October, 1931, the whole village watched him row out into a flat, windless evening.",
+      "The water was so calm, my grandmother said, it looked like poured glass.",
+      "He never reached the far shore.",
+      "They found the rowboat two days later, circling — slowly, evenly — in the very middle of the crossing.",
+      "The oars were shipped. His coat was folded neatly on the seat.",
+      "And the lamp at Gull Point was burning that night, though no one had rowed back to light it.",
+      "The Coast Guard wrote: presumed drowned.",
+      "My grandmother never wrote anything. But every third of October, for the rest of her life, she set a lamp in her window facing the water — in case he was still rowing."
+    ]
+  },
+  {
+    id:"act-band", act:"II", title:"The Girl Who Followed the Band", where:"Marion County Fair, August 1974",
+    teaser:"Fourteen witnesses, one empty bandstand, a melody no one dares to hum.",
+    teller:"as told by her niece",
+    lines:[
+      "My aunt Carol was seventeen the summer the fair came to Marion County.",
+      "There was a travelling band that July — and nobody remembers their name, which is the strangest part.",
+      "Posters on every pole in the county. By September: not one poster, not one photograph, not one ticket stub anywhere.",
+      "On the last night of the fair, Carol told her sister she was going to hear them play one more time.",
+      "Fourteen people saw her at the fairground that evening. Every one of them remembers her standing at the bandstand.",
+      "And every one of them remembers the bandstand being empty.",
+      "No band was booked that night. The stage had been dark since Tuesday.",
+      "She was smiling, they said. Swaying a little. Like the music was already halfway through a song she knew.",
+      "When the floodlights came up at closing, the bandstand was bare, and Carol was gone.",
+      "Fifty years on, my grandmother still won't hum in the house. She says if she ever finds the melody, she's afraid she'll follow it too."
+    ]
+  },
+  {
+    id:"act-train", act:"III", title:"Eleven Minutes on the Night Train", where:"the 11:52 out of the city, February 1988",
+    teaser:"Ninety seconds of tunnel. Eleven minutes of night. Five passengers where there were six.",
+    teller:"as his son tells it",
+    lines:[
+      "In 1988 my father worked the last train out of the city — the 11:52, four cars, mostly empty.",
+      "Between Halloway and Kessler Street there is one tunnel. It takes ninety seconds to pass through.",
+      "One night in February, it took eleven minutes.",
+      "The driver's log shows nothing. The station clocks disagreed with every watch on board.",
+      "There were six passengers when the train went in. When it came out, there were five.",
+      "The sixth — a man in a grey coat who had boarded without a ticket — left a newspaper on his seat.",
+      "It was that day's paper. Same headlines. Same weather. Same crossword, half finished.",
+      "Except the obituaries. My father swears there was one obituary too many.",
+      "He never told anyone whose name was in it.",
+      "But he stopped working nights that spring, and in thirty years he never once rode through that tunnel again."
+    ]
+  },
+  {
+    id:"act-map", act:"IV", title:"The Cartographer of Blank Places", where:"the pine barrens, summer 1963",
+    teaser:"A careful man, a polite town, and a map of a place that does not want to be found.",
+    teller:"as her family keeps it",
+    lines:[
+      "My mother's uncle surveyed land for the county. A careful man. A man of instruments.",
+      "In 1963 he was sent to map a stretch of pine barrens that had somehow never been drawn.",
+      "His letters home were ordinary at first. Distances. Bearings. Complaints about the flies.",
+      "The last letter was different.",
+      "He wrote: there is a town here, and it is on no map, because the town does not want to be.",
+      "He wrote that the streets rearranged themselves politely — the way a person shifts to let you pass.",
+      "He wrote that the people were kind, and that the kindness was the thing that frightened him.",
+      "The search party found his equipment arranged neatly in a clearing. Tripod standing. Notebook squared. Pencil sharpened.",
+      "The final page of the notebook was a finished map of a town no one has ever found.",
+      "I have seen a photograph of that page. And I want to be clear about this: one of the streets is labelled, in his handwriting, with our family name."
+    ]
+  }
+];
+
+/* ═══════════════ STORAGE ═══════════════ */
+const LS_STORIES = "vh_audience_stories";
+const LS_CANDLES = "vh_candles";
+const loadAudience = () => { try { return JSON.parse(localStorage.getItem(LS_STORIES)) || []; } catch(e){ return []; } };
+const saveAudience = (a) => localStorage.setItem(LS_STORIES, JSON.stringify(a));
+const loadCandles  = () => { try { return JSON.parse(localStorage.getItem(LS_CANDLES)) || {}; } catch(e){ return {}; } };
+const saveCandles  = (c) => localStorage.setItem(LS_CANDLES, JSON.stringify(c));
+let audience = loadAudience();
+let candles  = loadCandles();
+const allStories = () => SEED.concat(audience);
+const candleCount = id => candles[id] || 0;
+
+/* ═══════════════ SCENERY ═══════════════ */
+const $ = s => document.querySelector(s);
+const stage = $("#stage");
+
+// marquee bulbs around the lobby sign
+(function bulbs(){
+  const box = $("#bulbs");
+  const N_TOP = 14, N_SIDE = 4;
+  const mk = (x,y,d) => {
+    const b = document.createElement("i");
+    b.className = "bulb";
+    b.style.left = x; b.style.top = y;
+    b.style.animationDelay = d + "s";
+    box.appendChild(b);
+  };
+  for (let i=0;i<N_TOP;i++){
+    const x = (i/(N_TOP-1)*100) + "%";
+    mk(x, "-3px", Math.random()*3);
+    mk(x, "calc(100% - 4px)", Math.random()*3);
+  }
+  for (let i=1;i<=N_SIDE;i++){
+    const y = (i/(N_SIDE+1)*100) + "%";
+    mk("-3px", y, Math.random()*3);
+    mk("calc(100% - 4px)", y, Math.random()*3);
+  }
+})();
+
+// stars on the painted backdrop
+(function stars(){
+  const box = $("#stars");
+  for (let i=0;i<46;i++){
+    const s = document.createElement("i");
+    s.style.left = Math.random()*100 + "%";
+    s.style.top  = Math.random()*46 + "%";
+    s.style.animationDelay = (Math.random()*5) + "s";
+    s.style.opacity = .1 + Math.random()*.3;
+    box.appendChild(s);
+  }
+})();
+
+// dust motes in the spotlight beam
+(function motes(){
+  const box = $("#motes");
+  for (let i=0;i<26;i++){
+    const m = document.createElement("i");
+    m.className = "mote";
+    m.style.left = (30 + Math.random()*40) + "%";
+    m.style.top  = (Math.random()*90) + "%";
+    m.style.setProperty("--dx", (Math.random()*60-30) + "px");
+    m.style.setProperty("--dy", (Math.random()*-120-40) + "px");
+    m.style.animationDuration = (9 + Math.random()*14) + "s";
+    m.style.animationDelay = (-Math.random()*20) + "s";
+    m.style.width = m.style.height = (1.5 + Math.random()*2.5) + "px";
+    box.appendChild(m);
+  }
+})();
+
+/* ═══════════════ SCENE FLOW ═══════════════ */
+$("#enterBtn").addEventListener("click", () => {
+  $("#lobby").classList.remove("active");
+  $("#auditorium").classList.add("active");
+  setTimeout(() => openOverlay("#playbillOverlay"), 2200);
+});
+
+/* ═══════════════ OVERLAYS ═══════════════ */
+function openOverlay(sel){
+  closeOverlays();
+  $(sel).classList.add("shown");
+  document.body.classList.add("overlay-open");
+  if (sel === "#playbillOverlay") renderPlaybill();
+}
+function closeOverlays(){
+  document.querySelectorAll(".overlay").forEach(o => o.classList.remove("shown"));
+  document.body.classList.remove("overlay-open");
+}
+$("#playbillBtn").addEventListener("click", () => openOverlay("#playbillOverlay"));
+$("#stageDoorBtn").addEventListener("click", () => openStageDoor());
+$("#pbClose").addEventListener("click", closeOverlays);
+$("#pbTakeStage").addEventListener("click", () => openStageDoor());
+$("#doorClose").addEventListener("click", closeOverlays);
+$("#confirmClose").addEventListener("click", () => openOverlay("#playbillOverlay"));
+document.querySelectorAll(".overlay").forEach(o => {
+  o.addEventListener("click", e => { if (e.target === o) closeOverlays(); });
+});
+
+/* ═══════════════ PLAYBILL ═══════════════ */
+function pbItem(story, label){
+  const btn = document.createElement("button");
+  btn.className = "pb-item";
+  const act = document.createElement("span");
+  act.className = "pb-act"; act.textContent = label;
+  const body = document.createElement("span");
+  body.className = "pb-body";
+  const t = document.createElement("span");
+  t.className = "pb-title"; t.textContent = story.title;
+  const tz = document.createElement("span");
+  tz.className = "pb-teaser";
+  tz.textContent = story.teaser + (story.where ? " — " + story.where : "");
+  body.appendChild(t); body.appendChild(tz);
+  const c = document.createElement("span");
+  c.className = "pb-candles";
+  c.textContent = candleCount(story.id) ? "🕯 " + candleCount(story.id) : "";
+  btn.appendChild(act); btn.appendChild(body); btn.appendChild(c);
+  btn.addEventListener("click", () => { closeOverlays(); beginPerformance(story); });
+  return btn;
+}
+function renderPlaybill(){
+  const acts = $("#pbActs"); acts.innerHTML = "";
+  SEED.forEach(s => acts.appendChild(pbItem(s, s.act)));
+  const aud = $("#pbAudience"); aud.innerHTML = "";
+  if (!audience.length){
+    const d = document.createElement("div");
+    d.className = "pb-empty";
+    d.textContent = "The audience holds its breath — no stories yet. Yours could be the first.";
+    aud.appendChild(d);
+  } else {
+    audience.forEach(s => aud.appendChild(pbItem(s, "✶")));
+  }
+}
+
+/* ═══════════════ PERFORMANCE ENGINE ═══════════════ */
+let current = null, lineIdx = 0, advanceTimer = null, performing = false;
+
+function beginPerformance(story){
+  current = story; lineIdx = 0; performing = true;
+  document.body.classList.add("performing");
+  $("#scriptArea").innerHTML = "";
+  $("#curtainCall").classList.remove("shown");
+  $("#advanceHint").classList.remove("shown");
+  // set the marquee
+  const m = $("#actMarquee");
+  m.querySelector(".act-no").textContent = story.act ? "Act " + story.act : "From the Audience";
+  m.querySelector(".act-title").textContent = story.title;
+  m.querySelector(".act-where").textContent = story.where || "";
+  // raise the curtain, warm the light
+  stage.classList.add("open");
+  setTimeout(() => stage.classList.add("lit"), 1400);
+  setTimeout(() => m.classList.add("shown"), 1800);
+  setTimeout(() => { if (performing && current === story) nextLine(); }, 3600);
+  setTimeout(() => { if (performing) $("#advanceHint").classList.add("shown"); }, 5200);
+}
+
+function nextLine(){
+  if (!performing || !current) return;
+  clearTimeout(advanceTimer);
+  const area = $("#scriptArea");
+  if (lineIdx >= current.lines.length){ curtainCall(); return; }
+  // age previous lines
+  Array.from(area.children).forEach(el => el.classList.add("past"));
+  while (area.children.length > 2) area.removeChild(area.firstChild);
+  const div = document.createElement("div");
+  div.className = "line";
+  div.textContent = current.lines[lineIdx];
+  area.appendChild(div);
+  requestAnimationFrame(() => requestAnimationFrame(() => div.classList.add("shown")));
+  const words = current.lines[lineIdx].split(/\s+/).length;
+  lineIdx++;
+  const delay = Math.min(2600 + words * 320, 10000);
+  advanceTimer = setTimeout(nextLine, delay);
+}
+
+function curtainCall(){
+  performing = false;
+  document.body.classList.remove("performing");
+  clearTimeout(advanceTimer);
+  $("#advanceHint").classList.remove("shown");
+  setTimeout(() => { $("#scriptArea").innerHTML = ""; }, 1200);
+  Array.from($("#scriptArea").children).forEach(el => el.classList.add("past"));
+  $("#ccTitle").textContent = current.title;
+  $("#ccTeller").textContent = current.teller ? current.teller : (current.where || "");
+  updateCandleBtn();
+  setTimeout(() => $("#curtainCall").classList.add("shown"), 900);
+}
+
+function endPerformance(closeCurtain){
+  performing = false;
+  clearTimeout(advanceTimer);
+  current = null;
+  document.body.classList.remove("performing");
+  $("#curtainCall").classList.remove("shown");
+  $("#actMarquee").classList.remove("shown");
+  $("#advanceHint").classList.remove("shown");
+  $("#scriptArea").innerHTML = "";
+  stage.classList.remove("lit");
+  if (closeCurtain) stage.classList.remove("open");
+}
+
+function updateCandleBtn(){
+  const n = candleCount(current.id);
+  $("#candleLabel").textContent = n ? "Light a candle · " + n + " burning" : "Light a candle";
+}
+$("#candleBtn").addEventListener("click", () => {
+  if (!current) return;
+  candles[current.id] = candleCount(current.id) + 1;
+  saveCandles(candles);
+  $("#candleBtn").classList.add("lit");
+  updateCandleBtn();
+});
+$("#skipBtn").addEventListener("click", () => { if (current){ lineIdx = current.lines.length; curtainCall(); } });
+$("#leaveBtn").addEventListener("click", () => { endPerformance(true); setTimeout(() => openOverlay("#playbillOverlay"), 1600); });
+$("#ccPlaybill").addEventListener("click", () => { const done = current; endPerformance(true); setTimeout(() => openOverlay("#playbillOverlay"), 1600); });
+$("#ccAgain").addEventListener("click", () => { const s = current; endPerformance(false); setTimeout(() => beginPerformance(s), 400); });
+
+// advance on stage tap / space / arrow
+stage.addEventListener("click", (e) => {
+  if (performing && !document.body.classList.contains("overlay-open")) nextLine();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape"){ closeOverlays(); return; }
+  if ((e.key === " " || e.key === "ArrowRight") && performing && !document.body.classList.contains("overlay-open")){
+    e.preventDefault(); nextLine();
+  }
+});
+
+/* ═══════════════ THE STAGE DOOR ═══════════════ */
+function openStageDoor(){
+  $("#doorForm").style.display = "";
+  $("#doorConfirm").style.display = "none";
+  $("#sdError").textContent = "";
+  openOverlay("#doorOverlay");
+  setTimeout(() => $("#fTitle").focus(), 500);
+}
+let lastSubmitted = null;
+$("#submitStory").addEventListener("click", () => {
+  const title = $("#fTitle").value.trim();
+  const text  = $("#fStory").value.trim();
+  const where = $("#fWhere").value.trim();
+  const teller = $("#fTeller").value.trim() || "Anonymous";
+  const err = $("#sdError");
+  if (title.length < 3){ err.textContent = "Every story needs a name — give yours a title."; return; }
+  if (text.length < 40){ err.textContent = "The stage needs a little more than that. Tell us what happened."; return; }
+  // split into spoken lines: sentence boundaries and newlines
+  const lines = text
+    .split(/\n+|(?<=[.!?…])\s+(?=[A-Z"“])/)
+    .map(s => s.trim()).filter(s => s.length > 0);
+  const story = {
+    id: "aud-" + Date.now().toString(36),
+    title, where, lines,
+    teller: "told by " + teller,
+    teaser: (lines[0] || "").slice(0, 90) + ((lines[0]||"").length > 90 ? "…" : ""),
+    ts: Date.now()
+  };
+  audience.push(story);
+  saveAudience(audience);
+  lastSubmitted = story;
+  $("#fTitle").value = ""; $("#fStory").value = ""; $("#fWhere").value = ""; $("#fTeller").value = "";
+  $("#doorForm").style.display = "none";
+  $("#doorConfirm").style.display = "block";
+});
+$("#performNow").addEventListener("click", () => {
+  closeOverlays();
+  if (lastSubmitted) beginPerformance(lastSubmitted);
+});
+
+/* ═══════════════ AMBIENCE ═══════════════ */
+let ac = null, ambienceOn = false, ambGain = null;
+function buildAmbience(){
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  ambGain = ac.createGain(); ambGain.gain.value = 0; ambGain.connect(ac.destination);
+  // low theatre drone — two detuned lows
+  [[54,"triangle",.022],[81.4,"sine",.012]].forEach(([f,type,g]) => {
+    const o = ac.createOscillator(); o.type = type; o.frequency.value = f;
+    const og = ac.createGain(); og.gain.value = g;
+    o.connect(og); og.connect(ambGain); o.start();
+  });
+  // slow breathing LFO on the drone
+  const lfo = ac.createOscillator(); lfo.frequency.value = .06;
+  const lfoG = ac.createGain(); lfoG.gain.value = .35;
+  lfo.connect(lfoG); lfoG.connect(ambGain.gain); lfo.start();
+  // soft hiss like rain on a far roof
+  const len = ac.sampleRate * 2;
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i=0;i<len;i++) d[i] = Math.random()*2-1;
+  const noise = ac.createBufferSource(); noise.buffer = buf; noise.loop = true;
+  const filt = ac.createBiquadFilter(); filt.type = "lowpass"; filt.frequency.value = 340;
+  const ng = ac.createGain(); ng.gain.value = .05;
+  noise.connect(filt); filt.connect(ng); ng.connect(ambGain); noise.start();
+}
+$("#ambienceBtn").addEventListener("click", () => {
+  if (!ac) buildAmbience();
+  if (ac.state === "suspended") ac.resume();
+  ambienceOn = !ambienceOn;
+  ambGain.gain.linearRampToValueAtTime(ambienceOn ? 1 : 0, ac.currentTime + 1.8);
+  $("#ambienceBtn").textContent = ambienceOn ? "♪ ·" : "♪";
+  $("#ambienceBtn").style.color = ambienceOn ? "var(--gold-bright)" : "";
+});
+</script>
+</body>
+</html>
